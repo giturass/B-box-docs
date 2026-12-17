@@ -2,6 +2,10 @@
 description: 编写、导入和管理 B-box 原生 .bbmd JSON 模块与信息面板，理解合并顺序、附件资源与安全边界。
 ---
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 # B-box 模块（`.bbmd`）
 
 B-box 原生模块使用 **`.bbmd`** 扩展名，内容是 UTF-8 JSON。你可以把一组相关的 DNS、路由规则、规则集、MITM 域名、HTTP 改写、脚本和信息面板打包成独立模块，在 **配置 → 编辑 → 模块** 中按需启用、排序、更新或移除，而不必手动把大量规则混写进基础配置。
@@ -10,7 +14,7 @@ B-box 不解析或转换 Surge `.sgmodule` 分节文本、`surge://` 安装链�
 
 ## 模块示例
 
-<a :href="$withBase('/examples/example.bbmd')" download="example.bbmd">下载原生模块示例（example.bbmd）</a>
+<a :href="withBase('/examples/example.bbmd')" download="example.bbmd">下载原生模块示例（example.bbmd）</a>
 
 <<< @/public/examples/example.bbmd{json}
 
