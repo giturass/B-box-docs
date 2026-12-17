@@ -10,7 +10,7 @@ B-box 不解析或转换 Surge `.sgmodule` 分节文本、`surge://` 安装链�
 
 ## 模块示例
 
-[下载原生模块示例（example.bbmd）](/examples/example.bbmd)
+<a :href="$withBase('/examples/example.bbmd')" download="example.bbmd">下载原生模块示例（example.bbmd）</a>
 
 <<< @/public/examples/example.bbmd{json}
 

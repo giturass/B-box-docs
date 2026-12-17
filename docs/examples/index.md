@@ -19,7 +19,7 @@ description: 下载 B-box 的 HTTP Mock、MITM、改写、JavaScript、gRPC、Cr
 | [grpc-scripts.json](/examples/grpc-scripts.json) | MITM + 脚本片段 | 已知一元 gRPC 方法的单消息帧改写；内嵌源码 |
 | [remote-script.json](/examples/remote-script.json) | `experimental.scripts` 片段 | URL 资源引用与刷新间隔 |
 | [cron-cache.json](/examples/cron-cache.json) | `experimental.scripts` 片段 | Cron 获取响应，HTTP 脚本读取同一缓存 |
-| [example.bbmd](/examples/example.bbmd) | `.bbmd` 原生模块 | 包含 DNS、路由规则集、Map Local、Generic 脚本与信息面板的模块文件 |
+| <a :href="$withBase('/examples/example.bbmd')" download="example.bbmd">example.bbmd</a> | `.bbmd` 原生模块 | 包含 DNS、路由规则集、Map Local、Generic 脚本与信息面板的模块文件 |
 
 浏览器可能直接显示 JSON，可使用浏览器保存或复制内容。
 
