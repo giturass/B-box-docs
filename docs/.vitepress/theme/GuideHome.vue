@@ -18,9 +18,9 @@ async function moveTab(event: KeyboardEvent, index: number) {
   document.getElementById(`demo-tab-${selected.value}`)?.focus()
 }
 const topics = [
-  { number: '01', title: 'MITM 与请求记录', text: '准备证书、选择域名，再查看请求、响应与 TLS 信息。', tags: 'CA · 域名匹配 · HAR', link: '/mitm/overview.html', glyph: 'lock' },
-  { number: '02', title: 'HTTP 改写', text: '修改 Header、URL 和正文，映射远端服务或返回本地 Mock。', tags: 'Rewrite · jq · Map Local', link: '/rewrite/overview.html', glyph: 'rewrite' },
-  { number: '03', title: 'JavaScript 与 Cron', text: '编写动态逻辑、发起网络请求，让定时任务与 HTTP 脚本共享数据。', tags: '$done · $httpClient · 存储', link: '/scripts/overview.html', glyph: 'code' },
+  { number: '01', title: 'MITM 与请求记录', text: '准备证书、选择域名，解密 HTTP/1.1/2/3 与 TLS，查看详情、断点与重放。', tags: 'CA · HTTP/3 · HAR', link: '/mitm/overview.html', glyph: 'lock' },
+  { number: '02', title: 'HTTP 改写', text: '修改 Header、URL 和正文，组合复合条件或单行规则，映射远端与本地 Mock。', tags: 'Rewrite · jq · Map Local', link: '/rewrite/overview.html', glyph: 'rewrite' },
+  { number: '03', title: 'JavaScript、Cron 与模块', text: '编写 HTTP、数据流、事件、定时与通用脚本，并通过 .bbmd 模块组织能力。', tags: '$done · $httpClient · .bbmd', link: '/scripts/overview.html', glyph: 'code' },
 ]
 </script>
 
@@ -74,6 +74,6 @@ const topics = [
       <a :href="withBase('/reference/troubleshooting.html')"><span>遇到问题？</span><strong>按现象查找排错路径</strong><span aria-hidden="true">↗</span></a>
       <a :href="withBase('/reference/sources.html')"><span>文档依据</span><strong>源码、版本与官方参考</strong><span aria-hidden="true">↗</span></a>
     </section>
-    <p class="home-version">功能说明依据 B-box 2026-11-11 源码整理。使用前请核对已安装版本。<a :href="withBase('/reference/sources.html')">查看版本说明 →</a></p>
+    <p class="home-version">功能说明依据 B-box 2026-12-17 源码整理。使用前请核对已安装版本。<a :href="withBase('/reference/sources.html')">查看版本说明 →</a></p>
   </div>
 </template>

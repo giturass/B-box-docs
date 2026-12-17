@@ -62,13 +62,15 @@ export default defineConfig({
         { text: 'Body Rewrite 与 jq', link: '/rewrite/body' },
         { text: 'Map Local / API Mock', link: '/rewrite/map-local' },
       ] },
-      { text: 'JavaScript 与 Cron', items: [
+      { text: 'JavaScript、Cron 与模块', items: [
         { text: '第一条脚本', link: '/scripts/overview' },
         { text: '请求、响应与动态 Mock', link: '/scripts/http' },
         { text: '一元 gRPC 正文脚本', link: '/scripts/grpc' },
+        { text: '数据流、事件与通用脚本', link: '/scripts/stream-and-events' },
         { text: '脚本 API', link: '/scripts/api' },
         { text: 'Cron 定时任务', link: '/scripts/cron' },
         { text: '持久存储与共享数据', link: '/scripts/storage' },
+        { text: 'B-box 模块（.bbmd）', link: '/scripts/modules' },
       ] },
       { text: '示例与参考', items: [
         { text: '可下载示例', link: '/examples/' },

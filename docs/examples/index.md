@@ -1,5 +1,5 @@
 ---
-description: 下载 B-box 的 HTTP Mock、MITM、改写、JavaScript、gRPC 与 Cron 示例，并正确合并进 sing-box JSON。
+description: 下载 B-box 的 HTTP Mock、MITM、改写、JavaScript、gRPC、Cron 与 .bbmd 模块示例，并正确合并进 sing-box JSON。
 ---
 
 # 可下载示例
@@ -11,14 +11,15 @@ description: 下载 B-box 的 HTTP Mock、MITM、改写、JavaScript、gRPC 与 
 | 示例 | 类型 | 用途 |
 | --- | --- | --- |
 | [http-lab.json](/examples/http-lab.json) | 完整演示配置 | 本机 2080 代理，HTTP Map Local；无需 CA、DNS 或上游服务器 |
-| [mitm.json](/examples/mitm.json) | `experimental.mitm` 片段 | 开启一个 HTTPS 域名的解密 |
+| [mitm.json](/examples/mitm.json) | `experimental.mitm` 片段 | 开启一个 HTTPS 域名的解密（含 `h2`/`h3`/`tcp`/`block_quic` 字段） |
 | [rewrite.json](/examples/rewrite.json) | `experimental.http_rewrite` 片段 | Header、URL、Map Remote、jq 和 Map Local |
-| [empty-responses.json](/examples/empty-responses.json) | `experimental.http_rewrite` 片段 | `reject-200` 空正文与 `reject-dict` 空 JSON |
+| [empty-responses.json](/examples/empty-responses.json) | `experimental.http_rewrite` 片段 | `reject-200` 空正文、`reject-dict` 空 JSON 与 `reject-tinygif` 透明 GIF |
 | [body-limits.json](/examples/body-limits.json) | 正文限制片段 | 为已有改写和脚本选择字节上限；不启用规则 |
 | [http-scripts.json](/examples/http-scripts.json) | `experimental.scripts` 片段 | 动态 Mock 与响应 JSON 改写；内嵌源码 |
 | [grpc-scripts.json](/examples/grpc-scripts.json) | MITM + 脚本片段 | 已知一元 gRPC 方法的单消息帧改写；内嵌源码 |
 | [remote-script.json](/examples/remote-script.json) | `experimental.scripts` 片段 | URL 资源引用与刷新间隔 |
 | [cron-cache.json](/examples/cron-cache.json) | `experimental.scripts` 片段 | Cron 获取响应，HTTP 脚本读取同一缓存 |
+| [example.bbmd](/examples/example.bbmd) | `.bbmd` 原生模块 | 包含 DNS、路由规则集、Map Local、Generic 脚本与信息面板的模块文件 |
 
 浏览器可能直接显示 JSON，可使用浏览器保存或复制内容。
 
@@ -35,7 +36,7 @@ description: 下载 B-box 的 HTTP Mock、MITM、改写、JavaScript、gRPC 与 
 
 ## 合并时检查四项
 
-1. 顶层只保留一个 `experimental`，MITM、HTTP 改写、脚本保持平级。
+1. 顶层只保留一个 `experimental`，MITM、HTTP 改写、脚本和模块保持平级（`.bbmd` 文件通过 **配置 → 编辑 → 模块** 导入，不要直接粘贴到根配置）。
 2. 已有同名规则数组时合并内容，保留顺序；不要直接覆盖订阅的入站、出站和路由。
 3. 替换域名、映射地址、`argument` 与 `allowed_origins`；HTTPS 单独准备 CA 和 MITM 范围。
 4. 成功保存并应用到正在运行的本地服务，再发出新请求验证。

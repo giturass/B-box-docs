@@ -2,9 +2,9 @@
 
 [阅读指南](https://giturass.github.io/B-box-docs/) · [B-box 项目](https://github.com/giturass/B-box) · [反馈文档问题](https://github.com/giturass/B-box-docs/issues)
 
-B-box 的独立中文文档站，重点介绍 HTTPS MITM、请求记录、HTTP 改写、Map Local / Map Remote、JavaScript 与 Cron。包含可下载示例、字段说明、执行顺序和排错路径；sing-box 内核与 FlClash 界面在入门部分简要介绍。
+B-box 的独立中文文档站，重点介绍 HTTPS/HTTP3 MITM、请求记录与调试、HTTP 改写、Map Local / Map Remote、JavaScript（HTTP / 数据流 / 事件 / 通用 / Cron）与原生 `.bbmd` 模块。包含可下载示例、字段说明、执行顺序和排错路径；sing-box 内核与 FlClash 界面在入门部分简要介绍。
 
-文档依据 B-box `1006e00e2b24bd369b8c3f5ab08f057c192d8aae`（2026-11-11）核对。当前源码与已发布 APK 可能不同，参见[资料来源与版本](https://giturass.github.io/B-box-docs/reference/sources.html)。
+文档依据 B-box `3f79915fbeff14813db432847a71a752169d1c4a`（核心子模块 `b299aac1d701c2f36b0aabab23492bdfbbed22a8`，2026-12-17）核对。当前源码与已发布 APK 可能不同，参见[资料来源与版本](https://giturass.github.io/B-box-docs/reference/sources.html)。
 
 ## 维护
 

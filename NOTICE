@@ -4,7 +4,8 @@ Copyright (C) 2026 giturass and contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 
 Documentation and examples describe B-box and are based on its published
-documentation and source at commit 1006e00e2b24bd369b8c3f5ab08f057c192d8aae:
+documentation and source at commit 3f79915fbeff14813db432847a71a752169d1c4a
+(with core submodule giturass/sing-box at b299aac1d701c2f36b0aabab23492bdfbbed22a8):
 https://github.com/giturass/B-box
 
 B-box is derived from sing-box-for-android. The upstream notices include:

@@ -15,9 +15,11 @@ description: 查阅 B-box MITM、正文、脚本、Cron、资源与记录的默�
 | MITM `ports` / `packages` | 空 | 空时不附加对应限制 |
 | MITM `tcp` | false | 按需开启非 HTTP TLS 解密 |
 | MITM `h2` | true | 显式 false 仍有效；只接受 h2 的连接在关闭时透传 |
+| MITM `h3` | false | 开启后直接解密 QUIC v1/v2 的 HTTP/3（需 `with_quic` 构建） |
 | MITM `skip_server_cert_verify` | false | 默认验证真实上游 |
-| MITM `block_quic` | true | 只作用于可观察名称且命中范围的 QUIC |
-| 改写 / HTTP 脚本 / 记录端口 | 80、443、8080、8443 | 各自配置，按原始目标端口；不设条数配额 |
+| MITM `block_quic` | true | 未开启可用 `h3` 时，作用于可观察名称且命中范围的 QUIC |
+| 改写 / HTTP 与数据流脚本 / 记录端口 | 80、443、8080、8443 | 各自配置，按原始目标端口；不设条数配额 |
+| 记录 `rawTCP` | false | 开启后记录范围内非 HTTP 明文 TCP 与数据块 |
 | 应用筛选 | 空列表 | 不限应用；指定后未知归属不能匹配 |
 
 ## 正文限制如何设置
@@ -27,7 +29,7 @@ description: 查阅 B-box MITM、正文、脚本、Cron、资源与记录的默�
 | `http_rewrite.max_body_bytes` | 不限制 | 请求与响应共用的字节上限 | 不限制 |
 | `http_rewrite.max_request_body_bytes` / `max_response_body_bytes` | 继承共同值 | 覆盖相应方向的上限 | 该方向不限制 |
 | `scripts.max_body_bytes` | 不限制 | 拦截正文及脚本输出的字节上限 | 不限制 |
-| HTTP 规则的 `max_body_bytes` | 继承 `scripts.max_body_bytes` | 覆盖当前规则 | 当前规则不限制 |
+| HTTP / Stream 规则的 `max_body_bytes` | 继承 `scripts.max_body_bytes` | 覆盖当前规则 | 当前规则不限制 |
 | 单条规则的 `http_client.max_body_bytes` | 不限制 | 主动 HTTP 输入/输出上限 | 不限制 |
 | 记录设置的 `bodyLimit` | 每方向保存 64 KiB | 每方向保存的字节上限 | 保存完整正文 |
 
@@ -43,15 +45,15 @@ description: 查阅 B-box MITM、正文、脚本、Cron、资源与记录的默�
 
 | 项目 | 默认或行为 |
 | --- | --- |
-| HTTP / Cron `timeout_ms` | 缺省或 `0` 为 5000 ms；正整数为毫秒期限，`-1` 不增加期限 |
+| 各类脚本 `timeout_ms` | 缺省或 `0` 为 5000 ms；正整数为毫秒期限，`-1` 不增加期限（`http`/`stream`/`cron`/`event`/`generic` 共用） |
 | 主动 HTTP `timeout` | 默认 5 秒；正数为秒数，`-1` 不增加期限，`0` 无效 |
 | URL 资源刷新间隔 | 默认 86400 秒；接受可表示为 duration 的正整数秒 |
 | URL 资源下载 | 不另加固定总时限；服从调用方及服务取消 |
 | 主动 HTTP 累计调用 | 默认不限；`max_requests` 正整数可限制，失败与被拒绝调用也计数 |
 | `allowed_origins` | 省略/null 不限制，空数组禁止；精确 origin 列表不设条数配额 |
 | 主动 HTTP / URL 资源重定向 | 检查重定向循环，不设固定跳数配额 |
-| HTTP / Cron 解释器、主动 HTTP 并发 | 不设固定数量配额；每次脚本使用独立 VM |
-| Cron 重复到期 | 不同任务独立启动，同一任务运行期间跳过重复到期 |
+| 脚本解释器、主动 HTTP 并发 | 不设固定数量配额；每次脚本使用独立 VM |
+| Cron / 事件 / 手动任务互斥 | 不同任务独立启动；同一任务运行期间跳过自动重复触发，手动重复请求报错 |
 | 定时器 delay | 非负有限毫秒数，须可表示为 duration；实际最小调度间隔 1 ms |
 | 待执行定时器、日志 | 不设每次执行的数量或日志截断配额 |
 
@@ -71,8 +73,13 @@ Content-Encoding 支持 identity、gzip/x-gzip、deflate、br、zstd，不再固
 | Map Local 文件、JavaScript 源码 | 不设固定文件大小上限 |
 | 请求记录、头部、trailers、磁盘总量 | 不设固定配额；记录保留到明确清空 |
 | 正文详情页 | 每页 16 KiB，按需翻页，UTF-8 字符保持完整 |
-| 页内 JSON 格式化 | 派生显示文本最多 64 KiB，超出时显示原文；不限制保存或导出 |
-| HAR / cURL | 流式读取已保存内容，不再使用 64 KiB 解码截断 |
+| 单页快速 JSON / Protobuf 解析 | 派生显示上限 64 KiB（Protobuf 嵌套 16 层 / 4096 节点）；完整保存的正文自动升级为原生流式派生视图，不受 64 KiB 限制 |
+| 列表正文搜索 | 每方向最多流式解压扫描 512 KiB 正文前缀 |
+| HAR / cURL 导出 | 流式读取已保存内容，不设单次正文截断上限 |
+| HAR 1.2 导入 | 单文件上限 64 MiB、5000 条记录、单方向 4 MiB 正文 |
+| 请求重放 / 构造替换正文 | 替换或构造正文上限 1 MiB |
+| HTTP 断点 | 最多 64 条规则（URL 最长 2048 字符）、同时最多暂停 64 条消息；可就地编辑正文上限 1 MiB（界面内超过 256 KiB 或流式正文原样转发），5 秒未到齐按流暂停 |
+| `.bbmd` 模块导入与面板缓存 | 单个模块文件或远端响应上限 4 MiB（下载 1 分钟超时）；信息面板本地缓存每份配置上限 1 MiB |
 | URL 资源缓存 | 不设累计磁盘配额；配置激活时回收不再引用的资源 |
 | 持久存储 | 不设键/值长度、键/命名空间数量、容量及单次读写次数配额 |
 

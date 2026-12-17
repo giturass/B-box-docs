@@ -12,6 +12,11 @@
           "name": "Empty JSON response",
           "pattern": "^https?://api\\.example\\.test/empty-json$",
           "action": "reject-dict"
+        },
+        {
+          "name": "Tiny transparent GIF response",
+          "pattern": "^https?://api\\.example\\.test/pixel\\.gif$",
+          "action": "reject-tinygif"
         }
       ]
     }

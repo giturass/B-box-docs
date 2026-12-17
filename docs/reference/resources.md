@@ -14,11 +14,11 @@ Map Local 和脚本支持内嵌数据、导入本地文件及 HTTP(S) URL。简�
 | 本地文件 | `data_type: file` + 相对路径 | `script_path`，或 file 资源 |
 | HTTP(S) URL | `data_type: file` + URL | `script_path` URL，或 file 资源 |
 
-Map Local 的资源字典位于 `http_rewrite.resources`，脚本资源字典位于 `scripts.resources`，不能跨字典直接引用。
+Map Local 的资源字典位于 `http_rewrite.resources`，脚本资源字典位于 `scripts.resources`，不能跨字典直接引用。[`.bbmd` 模块](../scripts/modules.md) 内的 `resources` 字典与本地 `attachments` 按模块 ID 隔离，不与基础配置目录里的文件混用。
 
 ## 导入本地资源
 
-进入 **配置 → 编辑 → 脚本 / HTTP 改写 → 资源 → 导入本地资源**，选择脚本或模板文件。B-box 会复制文件到当前配置实际目录，生成相对路径，并在对应资源字典中登记；已有同名资源会保留，新资源名称添加后缀。
+进入 **配置 → 编辑 → 脚本 / HTTP 改写 → 资源 → 导入本地资源**，选择脚本或模板文件。B-box 会复制文件到当前配置实际目录，生成相对路径，并在对应资源字典中登记；已有同名资源会保留，新资源名称添加后缀。资源页也支持删除单条资源（并在仍有规则引用时提示），已无引用的孤立导入文件会在清理时回收。
 
 导入成功后记下页面显示的资源名，在单条规则的 `resource` 中引用它。例如导入后名称为 `response.js`，就在 HTTP 响应脚本规则中设置：
 

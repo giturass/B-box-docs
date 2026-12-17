@@ -42,7 +42,7 @@ $done({ body: JSON.stringify(body) });
 
 生成 `response.body` 不要求读取请求正文，因此无需 `requires_body`。若返回的是顶层 `body`，它表示替换当前请求正文，必须开启 `requires_body`。
 
-Mock 生成后仍会经过响应 Header、Body/jq 和首条匹配响应脚本。后续 Map Local 与上游请求不会继续执行。
+Mock 生成后仍会经过响应 Header、Body/jq 和匹配的响应脚本。后续请求脚本、Map Local 与上游请求不会继续执行。
 
 ## 保留重复头
 
@@ -76,10 +76,14 @@ SSE、流式 RPC、升级连接等[跳过正文处理的场景](../rewrite/body.
 
 `$done({ abort: true })` 终止当前 HTTP 交换：HTTP/1 关闭连接，HTTP/2 只重置当前流，不返回合成的 502 错误页。非法 `$done` 结果仍可能返回 502。
 
+请求脚本同时返回改写后的 `url` 与沿用自 `$request.headers` 的头部（未显式改写 `Host`）时，引擎会自动将请求 `Host` 同步为新 URL 的主机；若脚本显式修改了 `Host`，则保留显式值。
+
+HTTP 脚本规则除 `pattern` 外，也支持[复合条件 `match`](../rewrite/overview.md#url-匹配与复合条件-match)（至少填其一）。同一阶段命中多条启用脚本时，按数组顺序串联执行。
+
 Mock 状态码支持 200～999；分帧错误或不允许的字段会失败。不能人为生成 101 升级或为 HEAD/204/205/304 发送不允许的正文。
 
 ## 从哪里排错
 
-先核对 `enabled`、`disabled`、原始端口、应用、URL 模式和脚本顺序，再看服务日志。空正文不注入 `body` 属性，读取前可用 `typeof $response.body` 判断。记录详情按页显示正文；保存量、阅读页大小与用户设置的脚本限额是不同条件。
+先核对 `enabled`、`disabled`、原始端口、应用、URL 模式 / `match` 条件和脚本顺序，再看服务日志。空正文不注入 `body` 属性，读取前可用 `typeof $response.body` 判断。记录详情按页显示正文；保存量、阅读页大小与用户设置的脚本限额是不同条件。
 
-超时或未捕获异常会保留 **前序规则已经处理后的报文**，不会回滚前面完成的 Header、Body 或 jq。详细行为见[处理顺序](../rewrite/overview.md)。
+超时或未捕获异常会跳过该脚本并记录告警，保留 **前序规则和前序脚本已经处理后的报文**继续后续匹配脚本。详细行为见[处理顺序](../rewrite/overview.md)。

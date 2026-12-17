@@ -28,6 +28,16 @@ description: 用正则或 jq 改写请求和响应正文，理解 JSON 转义、
 
 HTTPS 需要配置独立 MITM。上游返回 `{"debug":false}` 时，预期客户端得到包含 `"debug":true` 和 `"source":"B-box"` 的 JSON。
 
+JSON 正文规则也推荐使用单行 jq 写法（外层一对单引号会被去除，双引号保留）：
+
+```json
+[
+  "http-response-jq ^https://api\\.example\\.test/profile(?:\\?.*)?$ '.debug = true | .source = \"B-box\"'"
+]
+```
+
+请求阶段则使用 `http-request-jq`。若还需要 `name`、`disabled` 或按方法/状态码/头部组合筛选的 [`match`](./overview.md#url-匹配与复合条件-match)，继续使用对象写法。
+
 ### 常用 jq 表达式
 
 | 操作 | 表达式 |
@@ -56,7 +66,7 @@ jq 接收完整 JSON 值，支持对象、数组和其他 JSON 类型，并保�
 }
 ```
 
-`pattern` 匹配 URL，`regex` 匹配正文，两个字段不要写反。要处理上传内容，把 `phase` 改成 `request`。
+`pattern` 匹配 URL，`regex` 匹配正文，两个字段不要写反。要处理上传内容，把 `phase` 改成 `request`。简单文本替换也支持单行写法 `http-request|http-response <URL 正则> <正文正则> <替换> [...]`（按空白分段，正则或替换含空格时请使用对象写法）。
 
 ## 正则与转义
 

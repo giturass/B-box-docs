@@ -32,7 +32,7 @@ Cron 按日历表达式触发 JavaScript。它属于 `experimental.scripts.cron`
 }
 ```
 
-成功应用后，保持服务运行，等待下一个分钟边界，在允许 info 等级的服务日志中查找消息。配置保存时不会立即试跑任务。
+成功应用后，保持服务运行，等待下一个分钟边界，在允许 info 等级的服务日志中查找消息。配置保存时不会立即自动试跑任务；若想立刻验证脚本，可在 **配置 → 编辑 → 脚本 → Cron** 中打开该任务菜单，点击 **立即运行脚本**（手动运行会注入 `$trigger = "editor"`，并在弹层直接展示 `$done` 结果与 `console` 日志）。
 
 ## 表达式写法
 
@@ -74,6 +74,6 @@ Cron 按日历表达式触发 JavaScript。它属于 `experimental.scripts.cron`
 - 外部脚本加载也计入执行时限；首次下载可能比缓存命中慢。
 - 脚本各条路径都必须 `$done()`，只写日志也不例外。
 - `allowed_origins: []` 会禁止主动联网；这是示例心跳任务的刻意设置。
-- Cron 没有 `$request`、`$response` 或 `$trigger`；`$cronexp` 提供表达式，非空 `$argument` 和存储用于传递数据。
+- Cron 没有 `$request` / `$response`；自动到期执行不注入 `$trigger`，手动“立即运行脚本”会注入 `$trigger = "editor"`。`$cronexp` 提供表达式，非空 `$argument` 和存储用于传递数据。
 
 继续：[持久存储与共享数据](./storage.md)。

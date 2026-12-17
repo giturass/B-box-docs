@@ -71,7 +71,7 @@ for page in pages:
         if not (DOCS / snippet[2:]).is_file():
             errors.append(f"{page.relative_to(ROOT)}: missing snippet {snippet}")
 
-for fixture in [ROOT / "vercel.json", ROOT / "package.json", *(DOCS / "public/examples").glob("*.json")]:
+for fixture in [ROOT / "vercel.json", ROOT / "package.json", *(DOCS / "public/examples").glob("*.json"), *(DOCS / "public/examples").glob("*.bbmd")]:
     check_json(fixture.read_text(encoding="utf-8"), str(fixture.relative_to(ROOT)))
 
 for source in [DOCS / ".vitepress/config.mts", DOCS / ".vitepress/theme/GuideHome.vue"]:

@@ -36,14 +36,15 @@ Map Local 在命中后直接生成本地响应，适合固定 API 返回值、�
 
 | 字段 | 说明 |
 | --- | --- |
-| `pattern` | 完整 URL 正则 |
+| `pattern` / `match` | 完整 URL 正则与[复合条件](./overview.md#url-匹配与复合条件-match)（至少填写其一） |
 | `status` | 默认 200，允许 200～999；日常使用标准 HTTP 状态码即可 |
 | `headers` | `{name,value}` 数组，可保留重复字段 |
 | `data_type` | `text`、`base64`、`tiny-gif`、`file`；省略按 text 兼容处理 |
 | `data` | 文本、Base64，或 `file` 类型的路径/URL |
+| `update_interval` | `data_type: "file"` 且 `data` 为 URL 时的刷新间隔（正整数秒，默认 86400） |
 | `resource` | 引用同一 `http_rewrite.resources` 中的命名资源 |
 
-`resource` 与 `data` / `data_type` 互斥。不要把两种内容来源写在同一规则里。
+`resource` 与 `data` / `data_type` 互斥。不要把两种内容来源写在同一规则里。`map_local` 同样支持单行写法（`<URL 正则> data-type=... data="..." status-code=200 header="a:b|c:d" update-interval=秒`，单行省略 `data-type` 时默认为 `file`）。在 **工具 → 连接与请求** 中长按任意 HTTP 请求卡片，也可以直接基于该响应预填创建 Map Local。
 
 ## 复用资源
 
@@ -101,7 +102,7 @@ Map Local 在命中后直接生成本地响应，适合固定 API 返回值、�
 
 请求 Header、URL、Map Remote、Body 和请求脚本都排在 Map Local 之前。请求脚本已经生成 Mock 时，不再运行 Map Local。
 
-Map Local 生成的响应仍经过响应 Header、Body/jq 和响应脚本。因此在固定模板上做二次变更是可行的。
+Map Local 生成的响应仍经过响应 Header、Body/jq 和匹配的响应脚本。因此在固定模板上做二次变更是可行的。
 
 HTTP 离线 Mock 可以不连接上游。HTTPS 仅在确定按 HTTP 处理且启用 HTTP 规则时采用支持离线 Mock 的握手路径；纯 MITM、原始 TCP 和待识别的无 ALPN 流仍可能先连接上游，不能据此推断所有 TLS 流都能离线使用。
 

@@ -1,5 +1,5 @@
 ---
-description: B-box 脚本宿主 API 参考，包括上下文、$done、$httpClient、$utils.ungzip、联网限制、定时器和日志。
+description: B-box 脚本宿主 API 参考，包括上下文、$done、$environment、$network、$notification、$httpClient、$utils.ungzip、联网限制、定时器和日志。
 ---
 
 # 脚本 API
@@ -10,14 +10,20 @@ description: B-box 脚本宿主 API 参考，包括上下文、$done、$httpClie
 
 | 对象 / 接口 | 内容 |
 | --- | --- |
-| `$request` | `url`、`method`、`headers`、`id`；请求阶段、`requires_body: true` 且正文非空时才有 `body` |
-| `$response` | 响应阶段的 `status`、`headers`；`requires_body: true` 且正文非空时才有 `body` |
-| `$argument` | 非空的 `argument` 字符串；未配置或为空时不注入这个全局 |
-| `$script` | `name`、`type`、`binaryBodyMode`、`startTime`、`sessionID`；时间单位为 Unix 秒，sessionID 每次执行独立生成 |
+| `$request` | HTTP 脚本可用：`url`、`method`、`headers`、`id`；请求阶段、`requires_body: true` 且正文非空时才有 `body` |
+| `$response` | HTTP 响应脚本可用：`status`、`headers`；`requires_body: true` 且正文非空时才有 `body` |
+| `$message` | 数据流（`stream`）脚本可用：`body`、`type`、`direction`、`opcode`、`url`、`streamId`、`parentId`、`id` |
+| `$event` | 事件（`event`）脚本可用：`{ name, data }`；手动运行时 `name` 为 `"manually"`，`network-changed` 与手动运行时 `data` 包含当前网络快照 |
 | `$cronexp` | Cron 原表达式，仅 Cron 可用 |
+| `$trigger` | 手动立即运行 Cron / event / generic（或刷新面板）时注入 `"editor"`；自动触发时不注入 |
+| `$argument` | 非空的 `argument` 字符串；未配置或为空时不注入这个全局 |
+| `$script` | `name`、`type`、`binaryBodyMode`、`startTime`、`sessionID`；时间单位为 Unix 秒，`sessionID` 每次执行独立生成 |
+| `$environment` | `{ "surge-version": "B-box", "system": "Android", "language": "en" }`（`surge-version` 为兼容标识，不是 Surge 版本号） |
+| `$network` | 当前网络快照：`v4`、`v6`、`wifi`、`cellular-data`、`dns`、`type`、`interface`、`expensive` |
+| `$notification.post` | `post(title, subtitle, body, extra)`；向服务日志写入 `[notification]` 记录并发送 Android 系统通知，`extra` 可为链接字符串或 `{ url / open-url }` |
 | `$done()` / `$done({})` | 保持当前报文并结束；带对象时提交相应结果 |
 
-`$script.type` 为 `http-request`、`http-response` 或 `cron`。响应阶段的 `$request` 不包含上传正文；Cron 不提供 `$request` / `$response`，HTTP 与 Cron 都不注入 `$trigger`。可用 `typeof $argument === "undefined"` 检查缺省参数。
+`$script.type` 为 `http-request`、`http-response`、`stream`、`cron`、`event` 或 `generic`。响应阶段的 `$request` 不包含上传正文；Cron、event 和 generic 不提供 `$request` / `$response`。可用 `typeof $argument === "undefined"` 检查缺省参数。
 
 ## `$httpClient`
 
@@ -62,6 +68,8 @@ HTTP 4xx/5xx 是已收到的 HTTP 响应；需要脚本自己检查 `response.st
 
 带连字符的选项作为 JavaScript 对象键时需要引号，例如 `{ "auto-redirect": false }`。未知 `policy` 报错，不回退直连；不支持 Surge 的 `policy-descriptor`。
 
+请求头中的 `X-Surge-Skip-Scripting` 作为本地兼容控制头处理（接受布尔值或字符串 `"true"`/`"false"`），不会发送给目标服务器；B-box 的脚本主动请求始终不递归进入脚本，该头也不会改变路由、目标限制或证书校验。
+
 ### 路由与递归
 
 不指定 `policy` 时，以 `b-box-scripts` 入站上下文使用当前核心路由和证书库；指定后由同一实例的对应出站拨号。这里不新增监听器。
@@ -70,7 +78,7 @@ HTTP 4xx/5xx 是已收到的 HTTP 响应；需要脚本自己检查 `response.st
 
 ## 限制主动联网
 
-在 HTTP 或 Cron **单条规则**中配置 `http_client`：
+在 `http`、`stream`、`cron`、`event` 或 `generic` 的**单条规则**中配置 `http_client`：
 
 ```json
 {
@@ -104,11 +112,11 @@ const saved = $persistentStore.write("hello", "latest");
 const removed = $persistentStore.write(null, "latest");
 ```
 
-读不到返回 `null`；写入/删除成功返回 `true`。命名空间和并发行为见[持久存储](./storage.md)。
+读不到返回 `null`；写入/删除成功返回 `true`。`write(null, key)` 或 `write(undefined, key)` 删除该键；传入非字符串值会自动转为字符串（对象序列化为 JSON）。命名空间、模块隔离和并发行为见[持久存储](./storage.md)。
 
 ## gzip 解压工具
 
-HTTP 和 Cron 都可调用 `$utils.ungzip(Uint8Array)`，支持 TypedArray 子视图。成功返回 `Uint8Array`；参数无效、gzip 损坏或执行取消时返回 `null`。
+各类脚本都可调用 `$utils.ungzip(Uint8Array)`，支持 TypedArray 子视图。成功返回 `Uint8Array`；参数无效、gzip 损坏或执行取消时返回 `null`。
 
 ```js
 // HTTP 规则需 requires_body: true 和 binary_body: true。
@@ -144,4 +152,4 @@ setTimeout(function () {
 
 ## 不提供的宿主能力
 
-没有 Node.js 的 `require`、文件系统模块、浏览器 DOM / `fetch`、Surge 通知、`$task.fetch` 或其他工具专属的 `$prefs` 等接口。外部脚本必须核对实际依赖，不能原样复制后假设可用。
+没有 Node.js 的 `require`、文件系统模块、浏览器 DOM / `fetch`、`$task.fetch`、`$prefs` 或完整 Surge 控制 API。外部脚本必须核对实际依赖，不能原样复制后假设可用。

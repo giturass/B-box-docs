@@ -18,6 +18,7 @@ description: 使用 URL Rewrite 透明改写、返回重定向或拒绝请求，
 | `reject` | 返回 403 |
 | `reject-200` | 返回 200，正文为空 |
 | `reject-dict` | 返回 200，正文为 `{}`，Content-Type 为 `application/json` |
+| `reject-tinygif` | 返回 200，正文为 1×1 透明 GIF |
 
 ### 返回 307
 
@@ -55,7 +56,9 @@ description: 使用 URL Rewrite 透明改写、返回重定向或拒绝请求，
 
 `$1` 使用捕获组内容。替换后必须是合法的绝对 HTTP(S) URL；这里的 `(.*)` 也会捕获后面的查询字符串。
 
-`header` 还支持 `ws://` 目标，保留已有 Upgrade 头，通过 HTTP 传输建立 WebSocket。升级后连接透传，只处理和记录 HTTP 握手，不改写 WebSocket 帧。
+`header` 还支持 `ws://` 目标，保留已有 Upgrade 头，通过 HTTP 传输建立 WebSocket。升级后的 WebSocket 消息由数据流引擎处理：可在连接与请求页录制与注入，也可通过[数据流脚本（`scripts.stream`）](../scripts/stream-and-events.md)改写、丢弃或注入消息。
+
+`url_rewrite` 同样支持单行字符串写法（如 `"^https://api\\.example\\.test/old$ https://api.example.test/new 307"`）以及对象写法的[复合条件 `match`](./overview.md#url-匹配与复合条件-match)（省略 `pattern` 时替换完整 URL）。
 
 ### 拒绝匹配请求
 
@@ -70,7 +73,7 @@ description: 使用 URL Rewrite 透明改写、返回重定向或拒绝请求，
 
 <<< @/public/examples/empty-responses.json
 
-`reject-200` 与 `reject-dict` 是 B-box 支持的迁移快捷动作，不改变 `reject` 的 403 行为，也不代表接受其他工具的所有动作。它们生成的响应仍会进入响应改写与脚本阶段。
+`reject-200`、`reject-dict` 与 `reject-tinygif` 是 B-box 支持的空响应快捷动作，不改变 `reject` 的 403 行为，也不代表接受其他工具的所有动作。它们生成的响应仍会进入响应改写与脚本阶段。
 
 ## Map Remote
 
@@ -96,7 +99,7 @@ description: 使用 URL Rewrite 透明改写、返回重定向或拒绝请求，
 
 默认更新 Host 为新目标。只有新上游明确要求原 Host 时，才设置 `preserve_host: true`。它保留的是 HTTP Host，并不把新目的地变回原服务器。
 
-当 URL `header` 与 Map Remote 同时命中时，Map Remote 在后执行，决定最终目标。匹配候选仍按[统一 URL 匹配规则](./overview.md#url-匹配什么)处理。
+当 URL `header` 与 Map Remote 同时命中时，Map Remote 在后执行，决定最终目标。匹配候选仍按[统一 URL 匹配规则](./overview.md#url-匹配与复合条件-match)处理，并支持复合条件 `match`。在 **工具 → 连接与请求** 中长按任意 HTTP 请求卡片，也可以直接预填创建 Map Remote。
 
 ## 路由与 TLS
 

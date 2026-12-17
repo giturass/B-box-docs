@@ -80,6 +80,19 @@ description: 为 B-box 请求和响应添加、删除、替换 Header，正确�
 }
 ```
 
+## 单行写法与复合条件
+
+简单规则也可以直接写成字符串放入 `header_rewrite` 数组（省略阶段默认 `http-request`，值取到行尾）：
+
+```json
+[
+  "http-request ^https://api\\.example\\.test/ header-add X-Debug B-box",
+  "http-response ^https?://api\\.example\\.test/ header-del Cache-Control"
+]
+```
+
+需要按请求方法、已有头部或响应状态码组合筛选时，使用对象写法并添加 [`match`](./overview.md#url-匹配与复合条件-match)。
+
 ## Host 与受保护的字段
 
 请求 `Host` 只允许 `replace` / `replace_regex`。要改变实际请求目的地，通常使用 [URL Rewrite 或 Map Remote](./url-and-remote.md)；单独修改 Host 不能等同于切换网络目标。
